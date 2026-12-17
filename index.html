@@ -32,7 +32,7 @@ nav{display:flex;gap:4px;background:#f1f5f9;padding:4px;border-radius:12px;flex-
 <div class="modal" id="studentModal"><div class="modal-box"><h3>Add Student</h3><div class="field"><label>Admission No</label><input id="inpAdm" placeholder="ADM-2026-001"></div><div class="field"><label>Full Name</label><input id="inpName" placeholder="Student name"></div><div class="field"><label>Grade</label><input id="inpGrade" placeholder="Grade 7"></div><div class="field"><label>Section</label><input id="inpSection" placeholder="A"></div><div class="toolbar"><button class="btn secondary" id="cancelStudent">Cancel</button><button class="btn" id="saveStudent">Save</button></div></div></div>
 <script>
 // IMPORTANT: Replace this with your deployed Apps Script Web App URL ending in /exec.
-const API_URL = 'PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_EXEC_URL_HERE';
+const API_URL = 'https://script.google.com/macros/s/AKfycbzZl7EaC846cMcQNtO1OdYX1udTtYxvA2w-us20vanyqDfejJ_Ymmz4LsdpmmKCxb_f/exec';
 let appData={students:[],recentLogs:[],stats:{}};let scanner=null;let scannerRunning=false;let scanBusy=false;let lastScan='';let lastScanAt=0;let refreshTimer=null;
 const $=id=>document.getElementById(id);
 function setSystem(text,ok=true){$('systemStatus').textContent=(ok?'● ':'● ')+text;$('systemStatus').style.background=ok?'#ecfdf5':'#fef2f2';$('systemStatus').style.color=ok?'#047857':'#991b1b';}
