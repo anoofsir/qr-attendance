@@ -340,5 +340,13 @@ loadData();
 const existingSession=getTeacherSession();if(existingSession)setTeacherLoggedIn(existingSession);
 refreshTimer=setInterval(()=>{if(!scannerRunning&&!teacherScannerRunning)loadData();if(getTeacherSession()&&$('view-teacher').classList.contains('active'))loadSupervision()},60000);
 </script>
+
+<iframe
+  id="teacherBridgeFrame"
+  title="Teacher API Bridge"
+  style="position:absolute;width:1px;height:1px;left:-10000px;top:-10000px;border:0"
+  aria-hidden="true">
+</iframe>
+ 
 </body>
 </html>
