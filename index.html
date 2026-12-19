@@ -130,6 +130,13 @@ input{min-width:0;padding:12px;border:1px solid var(--border);border-radius:9px;
  <div id="teacherAddAlert" class="scan-alert"></div>
 </div></div>
 
+<iframe
+  id="teacherBridgeFrame"
+  title="Teacher API Bridge"
+  style="position:absolute;width:1px;height:1px;left:-10000px;top:-10000px;border:0"
+  aria-hidden="true">
+</iframe>
+
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbwnlQEK7g7eUig-1IxLqyCuONrjPydofcZOS6-NArmjFarfQs_H_uIdyJy7d4e-I9YC/exec';
 const $ = id => document.getElementById(id);
@@ -301,8 +308,6 @@ async function postApi(action, payload = {}) {
     }, '*');
 
   });
-
-}
 
 }
 function safeCell(value){const cell=document.createElement('td');cell.textContent=value==null?'':String(value);return cell}
@@ -491,12 +496,7 @@ const existingSession=getTeacherSession();if(existingSession)setTeacherLoggedIn(
 refreshTimer=setInterval(()=>{if(!scannerRunning&&!teacherScannerRunning)loadData();if(getTeacherSession()&&$('view-teacher').classList.contains('active'))loadSupervision()},60000);
 </script>
 
-<iframe
-  id="teacherBridgeFrame"
-  title="Teacher API Bridge"
-  style="position:absolute;width:1px;height:1px;left:-10000px;top:-10000px;border:0"
-  aria-hidden="true">
-</iframe>
+
  
 </body>
 </html>
