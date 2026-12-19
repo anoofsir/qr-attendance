@@ -4,371 +4,341 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f9d8a">
-<title>QR Attendance &amp; Supervision</title>
+<title>QR Attendance & Supervision</title>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 :root{--primary:#0f9d8a;--dark:#0b7a6b;--bg:#f4f8f8;--text:#1e293b;--muted:#64748b;--border:#e2e8f0;--red:#991b1b;--green:#065f46}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 header{background:#fff;border-bottom:1px solid var(--border);padding:14px max(16px,calc((100% - 1180px)/2));display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px}.brand-icon{width:42px;height:42px;border-radius:12px;background:var(--primary);color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px}.brand strong{display:block}.brand small{color:var(--muted)}
-nav{display:flex;gap:4px;background:#f1f5f9;padding:4px;border-radius:12px;flex-wrap:wrap}
-.nav-btn{border:0;background:transparent;padding:10px 14px;border-radius:9px;color:var(--muted);font-weight:650;cursor:pointer}
-.nav-btn.active{background:#fff;color:var(--primary);box-shadow:0 1px 4px #0001}
+nav{display:flex;gap:4px;background:#f1f5f9;padding:4px;border-radius:12px;flex-wrap:wrap}.nav-btn{border:0;background:transparent;padding:10px 12px;border-radius:9px;color:var(--muted);font-weight:650;cursor:pointer}.nav-btn.active{background:#fff;color:var(--primary);box-shadow:0 1px 4px #0001}
 .status{border-radius:30px;padding:8px 12px;background:#ecfdf5;color:#047857;font-size:13px;font-weight:650}
 main{max-width:1180px;margin:24px auto;padding:0 18px}.view{display:none}.view.active{display:block}.muted{color:var(--muted)}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:18px 0}
-.kpi,.panel{background:#fff;border:1px solid var(--border);border-radius:15px;padding:18px}
-.kpi small{color:var(--muted)}.kpi strong{display:block;font-size:28px;margin-top:5px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:18px 0}.kpi,.panel{background:#fff;border:1px solid var(--border);border-radius:15px;padding:18px}.kpi small{color:var(--muted)}.kpi strong{display:block;font-size:28px;margin-top:5px}
 .toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:15px}
-input{min-width:0;padding:12px;border:1px solid var(--border);border-radius:9px;font-size:15px;background:white;color:var(--text)}
-button{font:inherit}.btn{border:0;background:var(--primary);color:white;padding:11px 16px;border-radius:9px;font-weight:700;cursor:pointer}
-.btn:hover{background:var(--dark)}.btn:disabled{opacity:.55;cursor:wait}.btn.secondary{background:white;color:var(--text);border:1px solid var(--border)}
-.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}
-th,td{text-align:left;padding:12px;border-bottom:1px solid var(--border)}th{font-size:12px;color:var(--muted)}
-.scanner{max-width:620px;margin:0 auto;text-align:center}.scanner h2{margin:0 0 8px}.scanner p{color:var(--muted)}
-#reader{width:100%;max-width:500px;margin:18px auto;border-radius:12px;overflow:hidden}#reader video{object-fit:cover}
-.scan-alert{display:none;margin:14px 0;padding:13px;border-radius:10px;font-weight:650}
-.scan-alert.ok{display:block;background:#ecfdf5;color:var(--green);border:1px solid #a7f3d0}
-.scan-alert.err{display:block;background:#fef2f2;color:var(--red);border:1px solid #fecaca}
-.scan-alert.info{display:block;background:#eff6ff;color:#1e40af;border:1px solid #bfdbfe}
-.scan-actions{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin:14px 0}
-.manual{display:flex;gap:8px;margin-top:18px}.manual input{flex:1;width:100%}
-.qr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
-.qr-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:14px;text-align:center;break-inside:avoid}
-.qr-card .qr-target{display:flex;justify-content:center;margin:8px auto}
-.modal{display:none;position:fixed;inset:0;background:#0007;z-index:5;place-items:center;padding:16px}
-.modal.open{display:grid}.modal-box{background:white;border-radius:14px;padding:22px;width:min(100%,420px)}
-.field{margin:12px 0}.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}
-.field input{width:100%}.hint{font-size:13px;color:var(--muted);line-height:1.5}
-@media(max-width:700px){
- header{padding:12px;display:block}.brand{margin-bottom:12px}
- nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%}
- .nav-btn{padding:9px 4px;font-size:12px;line-height:1.25}
- .status{display:inline-block;margin-top:12px}main{margin:16px auto;padding:0 12px}
- .panel{padding:16px}.manual{flex-direction:column}.manual .btn{width:100%}
- .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi{padding:14px}.kpi strong{font-size:24px}
-}
-@media print{
- header,.no-print,.toolbar button{display:none!important}body{background:white}
- main{max-width:none;margin:0;padding:0}.view{display:none!important}
- #view-cards{display:block!important}.qr-grid{grid-template-columns:repeat(3,1fr);gap:10px}
- .qr-card{border:1px solid #aaa}
-}
+input{min-width:0;padding:12px;border:1px solid var(--border);border-radius:9px;font-size:15px;background:white;color:var(--text)}button{font:inherit}.btn{border:0;background:var(--primary);color:white;padding:11px 16px;border-radius:9px;font-weight:700;cursor:pointer}.btn:hover{background:var(--dark)}.btn:disabled{opacity:.55;cursor:wait}.btn.secondary{background:white;color:var(--text);border:1px solid var(--border)}.btn.danger{background:#b91c1c}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}th,td{text-align:left;padding:12px;border-bottom:1px solid var(--border)}th{font-size:12px;color:var(--muted)}
+.scanner{max-width:620px;margin:0 auto;text-align:center}.scanner h2{margin:0 0 8px}.scanner p{color:var(--muted)}#reader,#teacherReader{width:100%;max-width:500px;margin:18px auto;border-radius:12px;overflow:hidden}#reader video,#teacherReader video{object-fit:cover}
+.scan-alert{display:none;margin:14px 0;padding:13px;border-radius:10px;font-weight:650}.scan-alert.ok{display:block;background:#ecfdf5;color:var(--green);border:1px solid #a7f3d0}.scan-alert.err{display:block;background:#fef2f2;color:var(--red);border:1px solid #fecaca}.scan-alert.info{display:block;background:#eff6ff;color:#1e40af;border:1px solid #bfdbfe}
+.scan-actions{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin:14px 0}.manual{display:flex;gap:8px;margin-top:18px}.manual input{flex:1;width:100%}
+.qr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}.qr-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:14px;text-align:center;break-inside:avoid}.qr-card .qr-target{display:flex;justify-content:center;margin:8px auto}
+.modal{display:none;position:fixed;inset:0;background:#0007;z-index:5;place-items:center;padding:16px}.modal.open{display:grid}.modal-box{background:white;border-radius:14px;padding:22px;width:min(100%,460px);max-height:90vh;overflow:auto}
+.field{margin:12px 0}.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}.field input{width:100%}.hint{font-size:13px;color:var(--muted);line-height:1.5}
+.subnav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.subnav button{border:1px solid var(--border);background:#fff;padding:9px 13px;border-radius:9px;cursor:pointer}.subnav button.active{background:#e6fffa;border-color:var(--primary);color:var(--dark);font-weight:700}
+.teacher-panel{display:none}.teacher-panel.active{display:block}.room-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}.room-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:15px}.room-card.occupied{border-left:5px solid #0f9d8a}.room-card.vacant{border-left:5px solid #94a3b8}.room-card strong{display:block;font-size:18px}.room-state{font-size:12px;font-weight:750;letter-spacing:.04em;margin-top:8px}.occupied-text{color:#047857}.vacant-text{color:#64748b}
+.hidden{display:none!important}
+@media(max-width:850px){header{padding:12px;display:block}.brand{margin-bottom:12px}nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}.nav-btn{padding:9px 4px;font-size:12px;line-height:1.25}.status{display:inline-block;margin-top:12px}main{margin:16px auto;padding:0 12px}.panel{padding:16px}.manual{flex-direction:column}.manual .btn{width:100%}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi{padding:14px}.kpi strong{font-size:24px}}
+@media print{header,.no-print,.toolbar button{display:none!important}body{background:white}main{max-width:none;margin:0;padding:0}.view{display:none!important}#view-cards{display:block!important}.qr-grid{grid-template-columns:repeat(3,1fr);gap:10px}.qr-card{border:1px solid #aaa}}
 </style>
 </head>
 <body>
 <header>
-  <div class="brand"><div class="brand-icon">QR</div><div><strong>attendance</strong><small>QR Attendance &amp; Supervision</small></div></div>
-  <nav>
-    <button class="nav-btn active" data-view="admin">Admin</button>
-    <button class="nav-btn" data-view="scanner">Attendance Scanner</button>
-    <button class="nav-btn" data-view="cards">QR Cards</button>
-    <button class="nav-btn" data-view="monitor">Live Monitor</button>
-  </nav>
-  <div class="status" id="systemStatus">● Connecting</div>
+ <div class="brand"><div class="brand-icon">QR</div><div><strong>attendance</strong><small>QR Attendance &amp; Supervision</small></div></div>
+ <nav>
+  <button class="nav-btn active" data-view="admin">Admin</button>
+  <button class="nav-btn" data-view="scanner">Attendance</button>
+  <button class="nav-btn" data-view="cards">QR Cards</button>
+  <button class="nav-btn" data-view="monitor">Live Monitor</button>
+  <button class="nav-btn" data-view="teacher">Teacher</button>
+ </nav>
+ <div class="status" id="systemStatus">● Connecting</div>
 </header>
-
 <main>
-  <section id="view-admin" class="view active">
-    <h2>Admin</h2><p class="muted">Manage students and view attendance statistics.</p>
-    <div class="kpis">
-      <div class="kpi"><small>Students</small><strong id="kpiStudents">—</strong></div>
-      <div class="kpi"><small>Teachers</small><strong id="kpiTeachers">—</strong></div>
-      <div class="kpi"><small>Classrooms</small><strong id="kpiRooms">—</strong></div>
-      <div class="kpi"><small>Attendance today</small><strong id="kpiPct">—</strong><small id="kpiSub"></small></div>
+<section id="view-admin" class="view active">
+ <h2>Admin</h2><p class="muted">Manage students and teachers and view attendance statistics.</p>
+ <div class="kpis">
+  <div class="kpi"><small>Students</small><strong id="kpiStudents">—</strong></div>
+  <div class="kpi"><small>Teachers</small><strong id="kpiTeachers">—</strong></div>
+  <div class="kpi"><small>Classrooms</small><strong id="kpiRooms">—</strong></div>
+  <div class="kpi"><small>Attendance today</small><strong id="kpiPct">—</strong><small id="kpiSub"></small></div>
+ </div>
+ <div class="panel">
+  <div class="toolbar"><input id="studentSearch" placeholder="Search students by name or admission no." style="flex:1;max-width:420px"><button class="btn" id="addStudentBtn">+ Add student</button></div>
+  <div class="table-wrap"><table><thead><tr><th>ADMISSION NO</th><th>NAME</th><th>GRADE</th><th>SECTION</th><th>QR CODE</th></tr></thead><tbody id="studentsBody"></tbody></table></div>
+ </div>
+ <div class="panel" style="margin-top:16px">
+  <div class="toolbar"><div><h3 style="margin:0">Teacher management</h3><p class="hint">Register a teacher with a Staff ID and a login PIN.</p></div><button class="btn" id="addTeacherBtn">+ Add teacher</button></div>
+  <p class="hint">The administrator key is requested only when registering a teacher. Do not publish it in this page or share it with teachers.</p>
+ </div>
+</section>
+<section id="view-scanner" class="view">
+ <div class="panel scanner">
+  <h2>Student Attendance Scanner</h2><p>Allow camera access when prompted. This page runs directly on GitHub Pages HTTPS.</p>
+  <div id="reader"></div><div class="scan-actions no-print"><button class="btn" id="startCamera">Start camera</button><button class="btn secondary" id="stopCamera" disabled>Stop camera</button></div>
+  <div id="scanAlert" class="scan-alert"></div>
+  <div class="manual"><input id="manualCode" placeholder="Or enter QR / Admission No"><button class="btn" id="manualSubmit">Check In</button></div>
+  <p class="hint">If camera permission is denied, allow Camera in your browser site settings and reload this page.</p>
+ </div>
+</section>
+<section id="view-cards" class="view">
+ <div class="panel"><div class="toolbar"><h3>Printable Student QR Cards</h3><button class="btn secondary" id="printCards">Print cards</button></div><div id="qrCardsGrid" class="qr-grid"></div></div>
+</section>
+<section id="view-monitor" class="view">
+ <div class="panel"><div class="toolbar"><h3>Today's Live Student Check-In Feed</h3><button class="btn secondary" id="refreshBtn">Refresh</button></div><div class="table-wrap"><table><thead><tr><th>TIME</th><th>ADMISSION NO</th><th>STUDENT</th><th>CLASS</th><th>STATUS</th></tr></thead><tbody id="logsBody"></tbody></table></div></div>
+</section>
+<section id="view-teacher" class="view">
+ <div id="teacherLoggedOut" class="panel" style="max-width:520px;margin:auto">
+  <h2>Teacher Login</h2><p class="muted">Enter your Staff ID and PIN to record classroom supervision.</p>
+  <div class="field"><label for="loginStaffId">Staff ID</label><input id="loginStaffId" autocomplete="username" placeholder="e.g. T001"></div>
+  <div class="field"><label for="loginPin">PIN</label><input id="loginPin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Enter your PIN"></div>
+  <button class="btn" id="teacherLoginBtn" style="width:100%">Login</button><div id="loginAlert" class="scan-alert"></div>
+ </div>
+ <div id="teacherLoggedIn" class="hidden">
+  <div class="panel">
+   <div class="toolbar"><div><h2 style="margin:0">Teacher Supervision</h2><div class="muted" id="teacherIdentity"></div></div><button class="btn danger" id="teacherLogoutBtn">Logout</button></div>
+   <div class="subnav no-print"><button class="active" data-teacher-panel="scan">Classroom Scanner</button><button data-teacher-panel="rooms">Live Room Status</button></div>
+   <div id="teacherPanelScan" class="teacher-panel active">
+    <div class="scanner">
+     <h3>Scan Classroom QR Code</h3><p>First scan records classroom entry. Scan the same room QR again when leaving to record exit.</p>
+     <div id="teacherReader"></div>
+     <div class="scan-actions"><button class="btn" id="teacherStartCamera">Start camera</button><button class="btn secondary" id="teacherStopCamera" disabled>Stop camera</button></div>
+     <div id="teacherScanAlert" class="scan-alert"></div>
+     <div class="manual"><input id="roomCodeInput" placeholder="Or enter QR-ROOM-101"><button class="btn" id="roomCodeSubmit">Submit room code</button></div>
+     <p class="hint">A teacher can have only one open classroom session at a time. A room can be occupied by only one teacher at a time.</p>
     </div>
-    <div class="panel">
-      <div class="toolbar">
-        <input id="studentSearch" placeholder="Search students by name or admission no." style="flex:1;max-width:420px">
-        <button class="btn" id="addStudentBtn">+ Add student</button>
-      </div>
-      <div class="table-wrap"><table><thead><tr><th>ADMISSION NO</th><th>NAME</th><th>GRADE</th><th>SECTION</th><th>QR CODE</th></tr></thead><tbody id="studentsBody"></tbody></table></div>
-    </div>
-  </section>
-
-  <section id="view-scanner" class="view">
-    <div class="panel scanner">
-      <h2>Attendance Scanner</h2>
-      <p>Allow camera access when prompted. This page runs directly on GitHub Pages HTTPS.</p>
-      <div id="reader"></div>
-      <div class="scan-actions no-print">
-        <button class="btn" id="startCamera">Start camera</button>
-        <button class="btn secondary" id="stopCamera" disabled>Stop camera</button>
-      </div>
-      <div id="scanAlert" class="scan-alert"></div>
-      <div class="manual"><input id="manualCode" placeholder="Or enter QR / Admission No"><button class="btn" id="manualSubmit">Check In</button></div>
-      <p class="hint">If camera permission is denied, allow Camera in your browser site settings and reload this page.</p>
-    </div>
-  </section>
-
-  <section id="view-cards" class="view">
-    <div class="panel"><div class="toolbar"><h3>Printable Student QR Cards</h3><button class="btn secondary" id="printCards">Print cards</button></div><div id="qrCardsGrid" class="qr-grid"></div></div>
-  </section>
-
-  <section id="view-monitor" class="view">
-    <div class="panel">
-      <div class="toolbar"><h3>Today's Live Check-In Feed</h3><button class="btn secondary" id="refreshBtn">Refresh</button></div>
-      <div class="table-wrap"><table><thead><tr><th>TIME</th><th>ADMISSION NO</th><th>STUDENT</th><th>CLASS</th><th>STATUS</th></tr></thead><tbody id="logsBody"></tbody></table></div>
-    </div>
-  </section>
+   </div>
+   <div id="teacherPanelRooms" class="teacher-panel">
+    <div class="toolbar"><div><h3 style="margin:0">Classroom Occupancy</h3><span class="hint">Live status from Classroom_Logs and Classrooms.</span></div><button class="btn secondary" id="refreshRoomsBtn">Refresh rooms</button></div>
+    <div class="kpis"><div class="kpi"><small>Occupied rooms</small><strong id="occupiedCount">—</strong></div><div class="kpi"><small>Vacant rooms</small><strong id="vacantCount">—</strong></div></div>
+    <div id="roomGrid" class="room-grid"></div>
+   </div>
+  </div>
+ </div>
+</section>
 </main>
 
-<div class="modal" id="studentModal">
-  <div class="modal-box">
-    <h3>Add Student</h3>
-    <div class="field"><label>Admission No</label><input id="inpAdm" placeholder="ADM-2026-001"></div>
-    <div class="field"><label>Full Name</label><input id="inpName" placeholder="Student name"></div>
-    <div class="field"><label>Grade</label><input id="inpGrade" placeholder="Grade 7"></div>
-    <div class="field"><label>Section</label><input id="inpSection" placeholder="A"></div>
-    <div class="toolbar"><button class="btn secondary" id="cancelStudent">Cancel</button><button class="btn" id="saveStudent">Save</button></div>
-  </div>
-</div>
+<div class="modal" id="studentModal"><div class="modal-box">
+ <h3>Add Student</h3>
+ <div class="field"><label>Admission No</label><input id="inpAdm" placeholder="ADM-2026-001"></div>
+ <div class="field"><label>Full Name</label><input id="inpName" placeholder="Student name"></div>
+ <div class="field"><label>Grade</label><input id="inpGrade" placeholder="Grade 7"></div>
+ <div class="field"><label>Section</label><input id="inpSection" placeholder="A"></div>
+ <div class="toolbar"><button class="btn secondary" id="cancelStudent">Cancel</button><button class="btn" id="saveStudent">Save</button></div>
+</div></div>
+<div class="modal" id="teacherModal"><div class="modal-box">
+ <h3>Register Teacher</h3>
+ <p class="hint">Enter the teacher details and choose a PIN. Share the PIN privately with that teacher.</p>
+ <div class="field"><label>Administrator Key</label><input id="adminKeyInput" type="password" autocomplete="off"></div>
+ <div class="field"><label>Staff ID</label><input id="newStaffId" placeholder="e.g. T002"></div>
+ <div class="field"><label>Full Name</label><input id="newTeacherName" placeholder="Teacher name"></div>
+ <div class="field"><label>Subject</label><input id="newTeacherSubject" placeholder="ICT"></div>
+ <div class="field"><label>Assigned Class</label><input id="newTeacherClass" placeholder="10A"></div>
+ <div class="field"><label>Email (optional)</label><input id="newTeacherEmail" type="email" placeholder="teacher@example.com"></div>
+ <div class="field"><label>Login PIN</label><input id="newTeacherPin" type="password" inputmode="numeric" placeholder="At least 4 digits"></div>
+ <div class="toolbar"><button class="btn secondary" id="cancelTeacher">Cancel</button><button class="btn" id="saveTeacher">Register teacher</button></div>
+ <div id="teacherAddAlert" class="scan-alert"></div>
+</div></div>
 
 <script>
-// Your deployed Google Apps Script Web App URL.
 const API_URL = 'https://script.google.com/macros/s/AKfycbwnlQEK7g7eUig-1IxLqyCuONrjPydofcZOS6-NArmjFarfQs_H_uIdyJy7d4e-I9YC/exec';
-
-let appData = {students: [], recentLogs: [], stats: {}};
-let scanner = null, scannerRunning = false, scanBusy = false;
-let lastScan = '', lastScanAt = 0, refreshTimer = null;
 const $ = id => document.getElementById(id);
+let appData={students:[],recentLogs:[],stats:{}};
+let scanner=null,scannerRunning=false,scanBusy=false,lastScan='',lastScanAt=0,refreshTimer=null;
+let teacherScanner=null,teacherScannerRunning=false,teacherScanBusy=false,teacherLastScan='',teacherLastScanAt=0;
+const TEACHER_SESSION_KEY='qrAttendanceTeacherSession_v1';
 
-function setSystem(message, ok=true) {
-  $('systemStatus').textContent = '● ' + message;
-  $('systemStatus').style.background = ok ? '#ecfdf5' : '#fef2f2';
-  $('systemStatus').style.color = ok ? '#047857' : '#991b1b';
+function setSystem(message,ok=true){$('systemStatus').textContent='● '+message;$('systemStatus').style.background=ok?'#ecfdf5':'#fef2f2';$('systemStatus').style.color=ok?'#047857':'#991b1b'}
+function api(action,params={}){
+ return new Promise((resolve,reject)=>{
+  if(!API_URL.startsWith('https://script.google.com/')){reject(new Error('Please set the Apps Script /exec URL in index.html.'));return}
+  const callback='qrApi_'+Date.now()+'_'+Math.floor(Math.random()*1000000),script=document.createElement('script');let done=false;
+  const timer=setTimeout(()=>finish(reject,new Error('The server did not respond. Check deployment and access settings.')),20000);
+  function finish(fn,value){if(done)return;done=true;clearTimeout(timer);delete window[callback];script.remove();fn(value)}
+  window[callback]=data=>finish(resolve,data);script.onerror=()=>finish(reject,new Error('Could not contact Google Apps Script. Check the deployment URL and access settings.'));
+  script.src=API_URL+'?'+new URLSearchParams({api:'1',action,callback,...params}).toString();document.head.appendChild(script);
+ });
 }
-
-function api(action, params={}) {
-  return new Promise((resolve, reject) => {
-    if (!API_URL.startsWith('https://script.google.com/')) {
-      reject(new Error('Please set the Apps Script /exec URL in index.html.'));
-      return;
-    }
-    const callback = 'qrApi_' + Date.now() + '_' + Math.floor(Math.random()*1000000);
-    const script = document.createElement('script');
-    let done = false;
-    const timer = setTimeout(() => finish(reject, new Error('The server did not respond. Check deployment and access settings.')), 20000);
-    function finish(fn, value) {
-      if (done) return;
-      done = true;
-      clearTimeout(timer);
-      delete window[callback];
-      script.remove();
-      fn(value);
-    }
-    window[callback] = data => finish(resolve, data);
-    script.onerror = () => finish(reject, new Error('Could not contact Google Apps Script. Check the deployment URL and access settings.'));
-    const query = new URLSearchParams({api:'1', action, callback, ...params});
-    script.src = API_URL + '?' + query.toString();
-    document.head.appendChild(script);
-  });
+async function postApi(action,payload={}){
+ const response=await fetch(API_URL,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,...payload})});
+ if(!response.ok)throw new Error('Server returned HTTP '+response.status+'.');
+ let result;try{result=await response.json()}catch(e){throw new Error('The server response was not valid JSON. Check the Apps Script deployment.')}
+ return result;
 }
-
-function safeCell(value) {
-  const cell = document.createElement('td');
-  cell.textContent = value == null ? '' : String(value);
-  return cell;
+function safeCell(value){const cell=document.createElement('td');cell.textContent=value==null?'':String(value);return cell}
+function showAlert(ok,message,info=false,target='scanAlert'){const el=$(target);el.className='scan-alert '+(info?'info':ok?'ok':'err');el.textContent=message}
+async function loadData(){
+ try{
+  const data=await api('dashboard');if(!data.success)throw new Error(data.message||'Unable to load dashboard.');
+  appData=data;setSystem('System online');
+  $('kpiStudents').textContent=data.stats?.studentsCount??data.students?.length??'—';
+  $('kpiTeachers').textContent=data.stats?.teachersCount??'—';$('kpiRooms').textContent=data.stats?.classroomsCount??'—';
+  $('kpiPct').textContent=(data.stats?.attendancePct??'—')+(data.stats?.attendancePct!=null?'%':'');
+  $('kpiSub').textContent=(data.stats?.checkedInCount??'—')+' of '+(data.stats?.studentsCount??'—')+' checked in';
+  renderStudents();renderCards();renderLogs();
+ }catch(error){setSystem('Connection error',false);showAlert(false,error.message,true)}
 }
-
-async function loadData() {
-  try {
-    const data = await api('dashboard');
-    if (!data.success) throw new Error(data.message || 'Unable to load dashboard.');
-    appData = data;
-    setSystem('System online');
-    $('kpiStudents').textContent = data.stats.studentsCount;
-    $('kpiTeachers').textContent = data.stats.teachersCount;
-    $('kpiRooms').textContent = data.stats.classroomsCount;
-    $('kpiPct').textContent = data.stats.attendancePct + '%';
-    $('kpiSub').textContent = data.stats.checkedInCount + ' of ' + data.stats.studentsCount + ' checked in';
-    renderStudents(); renderCards(); renderLogs();
-  } catch (error) {
-    setSystem('Connection error', false);
-    showAlert(false, error.message);
-  }
+function renderStudents(){
+ const query=$('studentSearch').value.trim().toLowerCase(),body=$('studentsBody');body.replaceChildren();
+ (appData.students||[]).filter(s=>(s.Name||'').toLowerCase().includes(query)||(s.Admission_No||'').toLowerCase().includes(query)).forEach(s=>{
+  const row=document.createElement('tr');[s.Admission_No,s.Name,s.Grade,s.Section,s.QR_Code].forEach(v=>row.appendChild(safeCell(v)));body.appendChild(row);
+ });
 }
-
-function renderStudents() {
-  const query = $('studentSearch').value.trim().toLowerCase();
-  const body = $('studentsBody');
-  body.replaceChildren();
-  appData.students.filter(s =>
-    (s.Name || '').toLowerCase().includes(query) ||
-    (s.Admission_No || '').toLowerCase().includes(query)
-  ).forEach(s => {
-    const row = document.createElement('tr');
-    [s.Admission_No, s.Name, s.Grade, s.Section, s.QR_Code].forEach(v => row.appendChild(safeCell(v)));
-    body.appendChild(row);
-  });
+function renderCards(){
+ const grid=$('qrCardsGrid');grid.replaceChildren();
+ (appData.students||[]).forEach(s=>{
+  const card=document.createElement('div');card.className='qr-card';const name=document.createElement('strong');name.textContent=s.Name||'';
+  const cls=document.createElement('div');cls.className='hint';cls.textContent=(s.Grade||'')+' - '+(s.Section||'');
+  const target=document.createElement('div');target.className='qr-target';const code=document.createElement('div');code.className='hint';code.textContent=s.QR_Code||'';
+  card.append(name,cls,target,code);grid.appendChild(card);if(window.QRCode)new QRCode(target,{text:s.QR_Code||s.Admission_No,width:120,height:120});
+ });
 }
-
-function renderCards() {
-  const grid = $('qrCardsGrid');
-  grid.replaceChildren();
-  appData.students.forEach(s => {
-    const card = document.createElement('div'); card.className = 'qr-card';
-    const name = document.createElement('strong'); name.textContent = s.Name || '';
-    const cls = document.createElement('div'); cls.className = 'hint'; cls.textContent = (s.Grade || '') + ' - ' + (s.Section || '');
-    const target = document.createElement('div'); target.className = 'qr-target';
-    const code = document.createElement('div'); code.className = 'hint'; code.textContent = s.QR_Code || '';
-    card.append(name, cls, target, code); grid.appendChild(card);
-    if (window.QRCode) new QRCode(target, {text:s.QR_Code || s.Admission_No, width:120, height:120});
-  });
+function renderLogs(){
+ const body=$('logsBody');body.replaceChildren();
+ (appData.recentLogs||[]).forEach(log=>{const row=document.createElement('tr');[(log.Time||log.Timestamp),log.Admission_No,(log.Name||log.Student_Name),(log.Grade||'')+' - '+(log.Section||''),log.Status].forEach(v=>row.appendChild(safeCell(v)));body.appendChild(row)});
 }
-
-function renderLogs() {
-  const body = $('logsBody');
-  body.replaceChildren();
-  appData.recentLogs.forEach(log => {
-    const row = document.createElement('tr');
-    [(log.Time || log.Timestamp), log.Admission_No, (log.Name || log.Student_Name),
-      (log.Grade || '') + ' - ' + (log.Section || ''), log.Status]
-      .forEach(v => row.appendChild(safeCell(v)));
-    body.appendChild(row);
-  });
+async function submitScan(code){
+ code=String(code||'').trim();if(!code){showAlert(false,'Enter an admission number or scan a QR code.');return}if(scanBusy)return;scanBusy=true;
+ try{const result=await api('recordAttendance',{code,recordedBy:'QR Scanner'});showAlert(!!result.success,result.message||'No response from server.');if(result.success){$('manualCode').value='';await loadData()}}
+ catch(error){showAlert(false,error.message)}finally{scanBusy=false}
 }
-
-function showAlert(ok, message, info=false) {
-  const el = $('scanAlert');
-  el.className = 'scan-alert ' + (info ? 'info' : ok ? 'ok' : 'err');
-  el.textContent = message;
+async function startCamera(){
+ if(scannerRunning)return;if(!window.Html5Qrcode){showAlert(false,'QR scanner library did not load. Check internet and reload.');return}
+ if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){showAlert(false,'Camera access requires HTTPS and a supported browser.');return}
+ $('startCamera').disabled=true;showAlert(true,'Requesting camera permission…',true);
+ try{
+  scanner=new Html5Qrcode('reader');let cameraConfig={facingMode:'environment'};
+  try{const cameras=await Html5Qrcode.getCameras();if(cameras?.length){const back=cameras.find(c=>/back|rear|environment/i.test(c.label));cameraConfig=(back||cameras[cameras.length-1]).id}}catch(e){}
+  await scanner.start(cameraConfig,{fps:10,qrbox:(w,h)=>{const side=Math.floor(Math.min(w,h)*.72);return{width:side,height:side}},aspectRatio:1},decoded=>{
+   const now=Date.now();if(scanBusy||(decoded===lastScan&&now-lastScanAt<2500))return;lastScan=decoded;lastScanAt=now;submitScan(decoded)
+  },()=>{});
+  scannerRunning=true;$('stopCamera').disabled=false;showAlert(true,'Camera is active. Point it at a student QR card.');
+ }catch(error){let msg='Camera could not start: '+(error.message||error);if(/permission|denied|NotAllowedError/i.test(msg))msg='Camera permission was denied. Set Camera to Allow in browser site settings, then reload.';showAlert(false,msg);if(scanner){try{await scanner.clear()}catch(e){}scanner=null}}
+ finally{$('startCamera').disabled=false}
 }
-
-async function submitScan(code) {
-  code = String(code || '').trim();
-  if (!code) { showAlert(false, 'Enter an admission number or scan a QR code.'); return; }
-  if (scanBusy) return;
-  scanBusy = true;
-  try {
-    const result = await api('recordAttendance', {code, recordedBy:'QR Scanner'});
-    showAlert(!!result.success, result.message || 'No response from server.');
-    if (result.success) { $('manualCode').value = ''; await loadData(); }
-  } catch (error) {
-    showAlert(false, error.message);
-  } finally {
-    scanBusy = false;
-  }
+async function stopCamera(){if(!scanner)return;try{if(scannerRunning)await scanner.stop();await scanner.clear()}catch(e){}scanner=null;scannerRunning=false;$('startCamera').disabled=false;$('stopCamera').disabled=true;showAlert(true,'Camera stopped.',true)}
+function getTeacherSession(){try{return JSON.parse(localStorage.getItem(TEACHER_SESSION_KEY)||'null')}catch(e){return null}}
+function saveTeacherSession(data){localStorage.setItem(TEACHER_SESSION_KEY,JSON.stringify(data))}
+function clearTeacherSession(){localStorage.removeItem(TEACHER_SESSION_KEY)}
+function setTeacherLoggedIn(session){
+ const logged=!!(session&&session.token);$('teacherLoggedOut').classList.toggle('hidden',logged);$('teacherLoggedIn').classList.toggle('hidden',!logged);
+ if(logged){const t=session.teacher||{};$('teacherIdentity').textContent=(t.Name||'Teacher')+' • '+(t.Staff_ID||'')+' • '+(t.Subject||'');}
 }
-
-async function startCamera() {
-  if (scannerRunning) return;
-  if (!window.Html5Qrcode) { showAlert(false, 'QR scanner library did not load. Check internet and reload.'); return; }
-  if (!window.isSecureContext) { showAlert(false, 'Camera requires HTTPS. Open the GitHub Pages https:// address.'); return; }
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    showAlert(false, 'This browser does not support camera access. Please use an updated browser.');
-    return;
-  }
-
-  $('startCamera').disabled = true;
-  showAlert(true, 'Requesting camera permission…', true);
-
-  try {
-    scanner = new Html5Qrcode('reader');
-    let cameraConfig = {facingMode:'environment'};
-    try {
-      const cameras = await Html5Qrcode.getCameras();
-      if (cameras && cameras.length) {
-        const back = cameras.find(c => /back|rear|environment/i.test(c.label));
-        cameraConfig = (back || cameras[cameras.length - 1]).id;
-      }
-    } catch (ignored) {}
-
-    await scanner.start(cameraConfig, {
-      fps:10,
-      qrbox:(width,height) => {
-        const side = Math.floor(Math.min(width,height) * 0.72);
-        return {width:side,height:side};
-      },
-      aspectRatio:1
-    }, decoded => {
-      const now = Date.now();
-      if (scanBusy || (decoded === lastScan && now - lastScanAt < 2500)) return;
-      lastScan = decoded; lastScanAt = now;
-      submitScan(decoded);
-    }, () => {});
-
-    scannerRunning = true;
-    $('stopCamera').disabled = false;
-    showAlert(true, 'Camera is active. Point it at a student QR card.');
-  } catch (error) {
-    const message = String(error && error.message || error);
-    let help = 'Camera could not start: ' + message;
-    if (/permission|denied|NotAllowedError/i.test(message)) {
-      help = 'Camera permission was denied. In your browser site settings, set Camera to Allow, then reload this page.';
-    } else if (/NotFound|no camera/i.test(message)) {
-      help = 'No camera was found. Check that the device has a working camera.';
-    } else if (/NotReadable|Could not start/i.test(message)) {
-      help = 'The camera may be busy. Close other camera apps and try again.';
-    }
-    showAlert(false, help);
-    if (scanner) { try { await scanner.clear(); } catch (ignored) {} scanner = null; }
-  } finally {
-    $('startCamera').disabled = false;
-  }
+async function teacherLogin(){
+ const staffId=$('loginStaffId').value.trim(),pin=$('loginPin').value.trim();if(!staffId||!pin){showAlert(false,'Enter your Staff ID and PIN.',false,'loginAlert');return}
+ const button=$('teacherLoginBtn');button.disabled=true;button.textContent='Logging in…';
+ try{
+  const result=await postApi('teacherLogin',{staffId,pin});if(!result.success)throw new Error(result.message||'Login failed.');
+  const session={token:result.token,expiresAt:result.expiresAt,teacher:result.teacher};saveTeacherSession(session);setTeacherLoggedIn(session);
+  $('loginPin').value='';showAlert(true,'Login successful.',true,'teacherScanAlert');await loadSupervision();
+ }catch(error){showAlert(false,error.message,false,'loginAlert')}
+ finally{button.disabled=false;button.textContent='Login'}
 }
-
-async function stopCamera() {
-  if (!scanner) return;
-  try { if (scannerRunning) await scanner.stop(); await scanner.clear(); } catch (ignored) {}
-  scanner = null; scannerRunning = false;
-  $('startCamera').disabled = false; $('stopCamera').disabled = true;
-  showAlert(true, 'Camera stopped.', true);
+async function teacherLogout(){
+ await stopTeacherCamera();const session=getTeacherSession();
+ try{if(session?.token)await postApi('teacherLogout',{token:session.token})}catch(e){}
+ clearTeacherSession();setTeacherLoggedIn(null);$('loginPin').value='';showAlert(true,'You have logged out.',true,'loginAlert');
 }
-
-function switchView(name) {
-  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
-  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === name));
-  if (name !== 'scanner') stopCamera();
-  if (name === 'scanner') showAlert(true, 'Tap Start camera and allow camera access when asked.', true);
-  if (name === 'monitor') loadData();
+function requireTeacherSession(){const s=getTeacherSession();if(!s?.token)throw new Error('Please log in again.');if(s.expiresAt&&Date.now()>Number(s.expiresAt)){clearTeacherSession();setTeacherLoggedIn(null);throw new Error('Your session has expired. Please log in again.')}return s}
+async function submitRoomScan(code){
+ if(teacherScanBusy)return;code=String(code||'').trim();if(!code){showAlert(false,'Scan or enter a classroom QR code.',false,'teacherScanAlert');return}
+ teacherScanBusy=true;
+ try{
+  const session=requireTeacherSession(),result=await postApi('classroomScan',{token:session.token,roomCode:code});
+  if(!result.success)throw new Error(result.message||'Classroom scan failed.');
+  $('roomCodeInput').value='';showAlert(true,result.message||('Classroom '+result.event+' recorded.'),false,'teacherScanAlert');
+  await loadSupervision();
+ }catch(error){showAlert(false,error.message,false,'teacherScanAlert')}
+ finally{teacherScanBusy=false}
 }
-
-document.querySelectorAll('.nav-btn').forEach(button => button.addEventListener('click', () => switchView(button.dataset.view)));
-$('studentSearch').addEventListener('input', renderStudents);
-$('startCamera').addEventListener('click', startCamera);
-$('stopCamera').addEventListener('click', stopCamera);
-$('manualSubmit').addEventListener('click', () => submitScan($('manualCode').value));
-$('manualCode').addEventListener('keydown', event => { if (event.key === 'Enter') submitScan($('manualCode').value); });
-$('refreshBtn').addEventListener('click', loadData);
-$('printCards').addEventListener('click', () => window.print());
-$('addStudentBtn').addEventListener('click', () => $('studentModal').classList.add('open'));
-$('cancelStudent').addEventListener('click', () => $('studentModal').classList.remove('open'));
-
-$('saveStudent').addEventListener('click', async () => {
-  const button = $('saveStudent');
-  const student = {
-    admissionNo:$('inpAdm').value.trim(),
-    name:$('inpName').value.trim(),
-    grade:$('inpGrade').value.trim(),
-    section:$('inpSection').value.trim()
-  };
-  if (!student.admissionNo || !student.name || !student.grade || !student.section) {
-    alert('Please complete all four fields.'); return;
-  }
-  button.disabled = true; button.textContent = 'Saving…';
-  try {
-    const result = await api('addStudent', student);
-    if (!result.success) throw new Error(result.message || 'Unable to add student.');
-    $('studentModal').classList.remove('open');
-    ['inpAdm','inpName','inpGrade','inpSection'].forEach(id => $(id).value = '');
-    await loadData();
-    alert(result.message + ' QR code: ' + result.qrCode);
-  } catch (error) {
-    alert(error.message);
-  } finally {
-    button.disabled = false; button.textContent = 'Save';
-  }
+async function startTeacherCamera(){
+ if(teacherScannerRunning)return;if(!window.Html5Qrcode){showAlert(false,'QR scanner library did not load.',false,'teacherScanAlert');return}
+ if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){showAlert(false,'Camera access requires HTTPS.',false,'teacherScanAlert');return}
+ $('teacherStartCamera').disabled=true;showAlert(true,'Requesting camera permission…',true,'teacherScanAlert');
+ try{
+  teacherScanner=new Html5Qrcode('teacherReader');let cameraConfig={facingMode:'environment'};
+  try{const cameras=await Html5Qrcode.getCameras();if(cameras?.length){const back=cameras.find(c=>/back|rear|environment/i.test(c.label));cameraConfig=(back||cameras[cameras.length-1]).id}}catch(e){}
+  await teacherScanner.start(cameraConfig,{fps:10,qrbox:(w,h)=>{const side=Math.floor(Math.min(w,h)*.72);return{width:side,height:side}},aspectRatio:1},decoded=>{
+   const now=Date.now();if(teacherScanBusy||(decoded===teacherLastScan&&now-teacherLastScanAt<2500))return;teacherLastScan=decoded;teacherLastScanAt=now;submitRoomScan(decoded)
+  },()=>{});
+  teacherScannerRunning=true;$('teacherStopCamera').disabled=false;showAlert(true,'Camera is active. Scan a classroom QR code.',false,'teacherScanAlert');
+ }catch(error){showAlert(false,'Camera could not start: '+(error.message||error),false,'teacherScanAlert');if(teacherScanner){try{await teacherScanner.clear()}catch(e){}teacherScanner=null}}
+ finally{$('teacherStartCamera').disabled=false}
+}
+async function stopTeacherCamera(){
+ if(!teacherScanner)return;try{if(teacherScannerRunning)await teacherScanner.stop();await teacherScanner.clear()}catch(e){}
+ teacherScanner=null;teacherScannerRunning=false;$('teacherStartCamera').disabled=false;$('teacherStopCamera').disabled=true;
+}
+function normalizeRooms(result){
+ if(Array.isArray(result))return result;
+ for(const key of ['occupancy','rooms','classrooms','data'])if(Array.isArray(result?.[key]))return result[key];
+ return [];
+}
+async function loadSupervision(){
+ try{
+  const session=requireTeacherSession(),result=await postApi('supervisionDashboard',{token:session.token});
+  if(!result.success)throw new Error(result.message||'Unable to load room status.');
+  const rooms=normalizeRooms(result);renderRooms(rooms);
+ }catch(error){showAlert(false,error.message,false,'teacherScanAlert')}
+}
+function renderRooms(rooms){
+ const grid=$('roomGrid');grid.replaceChildren();let occupied=0,vacant=0;
+ rooms.forEach(room=>{
+  const isOccupied=room.Occupied===true||String(room.Status||'').toUpperCase()==='OCCUPIED'||String(room.Status||'').toUpperCase()==='IN';
+  if(isOccupied)occupied++;else vacant++;
+  const card=document.createElement('div');card.className='room-card '+(isOccupied?'occupied':'vacant');
+  const title=document.createElement('strong');title.textContent='Room '+(room.Room_ID??room.roomId??'');
+  const cls=document.createElement('div');cls.textContent='Grade '+(room.Grade??'')+' • Section '+(room.Section??'');
+  const teacher=document.createElement('div');teacher.style.marginTop='8px';teacher.textContent=isOccupied?'Teacher: '+(room.Teacher_Name||room.name||room.Staff_ID||''):'No teacher recorded';
+  const state=document.createElement('div');state.className='room-state '+(isOccupied?'occupied-text':'vacant-text');state.textContent=isOccupied?'● OCCUPIED':'● VACANT';
+  card.append(title,cls,teacher,state);grid.appendChild(card);
+ });
+ $('occupiedCount').textContent=occupied;$('vacantCount').textContent=vacant;
+ if(!rooms.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='No classroom records were returned. Check that the Classrooms sheet contains room records.';grid.appendChild(empty)}
+}
+function switchTeacherPanel(name){
+ document.querySelectorAll('.teacher-panel').forEach(p=>p.classList.toggle('active',p.id==='teacherPanel'+(name==='scan'?'Scan':'Rooms')));
+ document.querySelectorAll('[data-teacher-panel]').forEach(b=>b.classList.toggle('active',b.dataset.teacherPanel===name));
+ if(name==='rooms')loadSupervision();
+}
+function switchView(name){
+ document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name));
+ document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===name));
+ if(name!=='scanner')stopCamera();if(name!=='teacher')stopTeacherCamera();
+ if(name==='scanner')showAlert(true,'Tap Start camera and allow camera access when asked.',true);
+ if(name==='monitor')loadData();
+ if(name==='teacher'){const s=getTeacherSession();setTeacherLoggedIn(s);if(s)loadSupervision()}
+}
+document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));
+document.querySelectorAll('[data-teacher-panel]').forEach(b=>b.addEventListener('click',()=>switchTeacherPanel(b.dataset.teacherPanel)));
+$('studentSearch').addEventListener('input',renderStudents);$('startCamera').addEventListener('click',startCamera);$('stopCamera').addEventListener('click',stopCamera);
+$('manualSubmit').addEventListener('click',()=>submitScan($('manualCode').value));$('manualCode').addEventListener('keydown',e=>{if(e.key==='Enter')submitScan($('manualCode').value)});
+$('refreshBtn').addEventListener('click',loadData);$('printCards').addEventListener('click',()=>window.print());
+$('addStudentBtn').addEventListener('click',()=>$('studentModal').classList.add('open'));$('cancelStudent').addEventListener('click',()=>$('studentModal').classList.remove('open'));
+$('saveStudent').addEventListener('click',async()=>{
+ const button=$('saveStudent'),student={admissionNo:$('inpAdm').value.trim(),name:$('inpName').value.trim(),grade:$('inpGrade').value.trim(),section:$('inpSection').value.trim()};
+ if(!student.admissionNo||!student.name||!student.grade||!student.section){alert('Please complete all four fields.');return}
+ button.disabled=true;button.textContent='Saving…';
+ try{const result=await api('addStudent',student);if(!result.success)throw new Error(result.message||'Unable to add student.');$('studentModal').classList.remove('open');['inpAdm','inpName','inpGrade','inpSection'].forEach(id=>$(id).value='');await loadData();alert(result.message+' QR code: '+result.qrCode)}
+ catch(error){alert(error.message)}finally{button.disabled=false;button.textContent='Save'}
 });
-
-window.addEventListener('beforeunload', () => {
-  if (scannerRunning && scanner) scanner.stop().catch(() => {});
+$('addTeacherBtn').addEventListener('click',()=>$('teacherModal').classList.add('open'));
+$('cancelTeacher').addEventListener('click',()=>$('teacherModal').classList.remove('open'));
+$('saveTeacher').addEventListener('click',async()=>{
+ const button=$('saveTeacher'),payload={
+  adminKey:$('adminKeyInput').value.trim(),staffId:$('newStaffId').value.trim(),name:$('newTeacherName').value.trim(),
+  subject:$('newTeacherSubject').value.trim(),assignedClass:$('newTeacherClass').value.trim(),email:$('newTeacherEmail').value.trim(),pin:$('newTeacherPin').value.trim()
+ };
+ if(!payload.adminKey||!payload.staffId||!payload.name||!payload.pin){showAlert(false,'Administrator key, Staff ID, name and PIN are required.',false,'teacherAddAlert');return}
+ if(payload.pin.length<4){showAlert(false,'Please use a PIN with at least 4 characters.',false,'teacherAddAlert');return}
+ button.disabled=true;button.textContent='Registering…';
+ try{
+  const result=await postApi('addTeacher',payload);if(!result.success)throw new Error(result.message||'Unable to register teacher.');
+  showAlert(true,result.message||'Teacher registered successfully.',true,'teacherAddAlert');
+  ['adminKeyInput','newStaffId','newTeacherName','newTeacherSubject','newTeacherClass','newTeacherEmail','newTeacherPin'].forEach(id=>$(id).value='');
+  await loadData();setTimeout(()=>$('teacherModal').classList.remove('open'),1200);
+ }catch(error){showAlert(false,error.message,false,'teacherAddAlert')}
+ finally{button.disabled=false;button.textContent='Register teacher'}
 });
-
+$('teacherLoginBtn').addEventListener('click',teacherLogin);$('loginPin').addEventListener('keydown',e=>{if(e.key==='Enter')teacherLogin()});
+$('teacherLogoutBtn').addEventListener('click',teacherLogout);$('teacherStartCamera').addEventListener('click',startTeacherCamera);$('teacherStopCamera').addEventListener('click',stopTeacherCamera);
+$('roomCodeSubmit').addEventListener('click',()=>submitRoomScan($('roomCodeInput').value));
+$('roomCodeInput').addEventListener('keydown',e=>{if(e.key==='Enter')submitRoomScan($('roomCodeInput').value)});
+$('refreshRoomsBtn').addEventListener('click',loadSupervision);
+window.addEventListener('beforeunload',()=>{if(scannerRunning&&scanner)scanner.stop().catch(()=>{});if(teacherScannerRunning&&teacherScanner)teacherScanner.stop().catch(()=>{})});
 loadData();
-refreshTimer = setInterval(() => { if (!scannerRunning) loadData(); }, 60000);
+const existingSession=getTeacherSession();if(existingSession)setTeacherLoggedIn(existingSession);
+refreshTimer=setInterval(()=>{if(!scannerRunning&&!teacherScannerRunning)loadData();if(getTeacherSession()&&$('view-teacher').classList.contains('active'))loadSupervision()},60000);
 </script>
 </body>
 </html>
