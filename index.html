@@ -348,7 +348,10 @@ async function submitScan(code){
  catch(error){showAlert(false,error.message)}finally{scanBusy=false}
 }
 async function startCamera(){
- if(scannerRunning)return;if(!window.Html5Qrcode){showAlert(false,'QR scanner library did not load. Check internet and reload.');return}
+ if(scannerRunning)return;
+ // Never run the student and teacher camera scanners at the same time.
+ await stopTeacherCamera();
+ if(!window.Html5Qrcode){showAlert(false,'QR scanner library did not load. Check internet and reload.');return}
  if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){showAlert(false,'Camera access requires HTTPS and a supported browser.');return}
  $('startCamera').disabled=true;showAlert(true,'Requesting camera permission…',true);
  try{
@@ -397,7 +400,10 @@ async function submitRoomScan(code){
  finally{teacherScanBusy=false}
 }
 async function startTeacherCamera(){
- if(teacherScannerRunning)return;if(!window.Html5Qrcode){showAlert(false,'QR scanner library did not load.',false,'teacherScanAlert');return}
+ if(teacherScannerRunning)return;
+ // Wait for the student scanner to release the device camera first.
+ await stopCamera();
+ if(!window.Html5Qrcode){showAlert(false,'QR scanner library did not load.',false,'teacherScanAlert');return}
  if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){showAlert(false,'Camera access requires HTTPS.',false,'teacherScanAlert');return}
  $('teacherStartCamera').disabled=true;showAlert(true,'Requesting camera permission…',true,'teacherScanAlert');
  try{
@@ -446,10 +452,15 @@ function switchTeacherPanel(name){
  document.querySelectorAll('[data-teacher-panel]').forEach(b=>b.classList.toggle('active',b.dataset.teacherPanel===name));
  if(name==='rooms')loadSupervision();
 }
-function switchView(name){
+async function switchView(name){
+ // Stop and fully release the other module's camera before changing views.
+ if(name==='teacher') await stopCamera();
+ if(name==='scanner') await stopTeacherCamera();
+ if(name!=='scanner') await stopCamera();
+ if(name!=='teacher') await stopTeacherCamera();
+
  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name));
  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===name));
- if(name!=='scanner')stopCamera();if(name!=='teacher')stopTeacherCamera();
  if(name==='scanner')showAlert(true,'Tap Start camera and allow camera access when asked.',true);
  if(name==='monitor')loadData();
  if(name==='teacher'){const s=getTeacherSession();setTeacherLoggedIn(s);if(s)loadSupervision()}
