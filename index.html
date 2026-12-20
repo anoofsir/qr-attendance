@@ -167,6 +167,136 @@ function api(action,params={}){
  });
 }
 
+/* ============================================
+   TEACHER API - HIDDEN FORM POST BRIDGE
+============================================ */
+
+let bridgeCounter = 0;
+const bridgePending = new Map();
+
+const teacherBridgeFrame =
+  document.getElementById('teacherBridgeFrame');
+
+if (!teacherBridgeFrame) {
+  console.error('Teacher bridge iframe is missing.');
+} else {
+  teacherBridgeFrame.name = 'teacherApiResponseFrame';
+}
+
+window.addEventListener('message', function(event) {
+
+  let hostname = '';
+
+  try {
+    hostname = new URL(event.origin).hostname;
+  } catch (error) {
+    return;
+  }
+
+  if (
+    hostname !== 'script.google.com' &&
+    !hostname.endsWith('.googleusercontent.com')
+  ) {
+    return;
+  }
+
+  const message = event.data;
+
+  if (
+    !message ||
+    message.channel !== 'QR_ATTENDANCE_BRIDGE' ||
+    !message.id
+  ) {
+    return;
+  }
+
+  const pending = bridgePending.get(message.id);
+
+  if (!pending) return;
+
+  bridgePending.delete(message.id);
+  clearTimeout(pending.timer);
+
+  if (message.payload && message.payload.ok) {
+    pending.resolve(message.payload.result);
+  } else {
+    pending.reject(
+      new Error('Teacher request failed.')
+    );
+  }
+});
+
+
+async function postApi(action, payload = {}) {
+
+  return new Promise(function(resolve, reject) {
+
+    if (!teacherBridgeFrame) {
+      reject(new Error('Teacher bridge iframe is missing.'));
+      return;
+    }
+
+    const id =
+      'teacher_' + Date.now() + '_' + (++bridgeCounter);
+
+    const timer = setTimeout(function() {
+
+      bridgePending.delete(id);
+
+      reject(
+        new Error(
+          'Teacher service did not respond. Check Apps Script deployment.'
+        )
+      );
+
+    }, 30000);
+
+    bridgePending.set(id, {
+      resolve: resolve,
+      reject: reject,
+      timer: timer
+    });
+
+    const form = document.createElement('form');
+
+    form.method = 'POST';
+    form.action = API_URL;
+    form.target = teacherBridgeFrame.name;
+    form.acceptCharset = 'UTF-8';
+    form.style.display = 'none';
+
+    function addField(name, value) {
+      const input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = name;
+      input.value = String(value == null ? '' : value);
+      form.appendChild(input);
+    }
+
+    addField('action', action);
+    addField('requestId', id);
+
+    Object.entries(payload).forEach(function(entry) {
+      addField(entry[0], entry[1]);
+    });
+
+    document.body.appendChild(form);
+
+    try {
+      form.submit();
+    } catch (error) {
+      clearTimeout(timer);
+      bridgePending.delete(id);
+      reject(error);
+    }
+
+    setTimeout(function() {
+      form.remove();
+    }, 1000);
+
+  });
+}
+
 function safeCell(value){const cell=document.createElement('td');cell.textContent=value==null?'':String(value);return cell}
 function showAlert(ok,message,info=false,target='scanAlert'){const el=$(target);el.className='scan-alert '+(info?'info':ok?'ok':'err');el.textContent=message}
 async function loadData(){
