@@ -156,7 +156,16 @@ function api(action,params={}){
   script.src=API_URL+'?'+new URLSearchParams({api:'1',action,callback,...params}).toString();document.head.appendChild(script);
  });
 }
-
+function api(action,params={}){
+ return new Promise((resolve,reject)=>{
+  if(!API_URL.startsWith('https://script.google.com/')){reject(new Error('Please set the Apps Script /exec URL in index.html.'));return}
+  const callback='qrApi_'+Date.now()+'_'+Math.floor(Math.random()*1000000),script=document.createElement('script');let done=false;
+  const timer=setTimeout(()=>finish(reject,new Error('The server did not respond. Check deployment and access settings.')),20000);
+  function finish(fn,value){if(done)return;done=true;clearTimeout(timer);delete window[callback];script.remove();fn(value)}
+  window[callback]=data=>finish(resolve,data);script.onerror=()=>finish(reject,new Error('Could not contact Google Apps Script. Check the deployment URL and access settings.'));
+  script.src=API_URL+'?'+new URLSearchParams({api:'1',action,callback,...params}).toString();document.head.appendChild(script);
+ });
+}
 
 function safeCell(value){const cell=document.createElement('td');cell.textContent=value==null?'':String(value);return cell}
 function showAlert(ok,message,info=false,target='scanAlert'){const el=$(target);el.className='scan-alert '+(info?'info':ok?'ok':'err');el.textContent=message}
