@@ -175,7 +175,11 @@ const teacherBridgeFrame =
 // Receive messages from the Apps Script iframe
 window.addEventListener('message', function(event) {
 
-  if (event.source !== teacherBridgeFrame.contentWindow) {
+  if (event.origin !== 'https://script.google.com') {
+    return;
+  }
+
+  if (event.source === window) {
     return;
   }
 
