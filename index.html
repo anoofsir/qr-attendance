@@ -102,6 +102,42 @@ input{min-width:0;padding:12px;border:1px solid var(--border);border-radius:9px;
     <div class="toolbar"><div><h3 style="margin:0">Classroom Occupancy</h3><span class="hint">Live status from Classroom_Logs and Classrooms.</span></div><button class="btn secondary" id="refreshRoomsBtn">Refresh rooms</button></div>
     <div class="kpis"><div class="kpi"><small>Occupied rooms</small><strong id="occupiedCount">—</strong></div><div class="kpi"><small>Vacant rooms</small><strong id="vacantCount">—</strong></div></div>
     <div id="roomGrid" class="room-grid"></div>
+
+
+<div class="panel" style="margin-top:16px">
+  <div class="toolbar">
+    <h3 style="margin:0">Today's Classroom Visit Logs</h3>
+    <span class="hint">Entry and exit records</span>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>DATE</th>
+          <th>ROOM</th>
+          <th>GRADE</th>
+          <th>SECTION</th>
+          <th>ENTRY TIME</th>
+          <th>EXIT TIME</th>
+          <th>STATUS</th>
+        </tr>
+      </thead>
+      <tbody id="teacherLogsBody">
+        <tr>
+          <td colspan="7">No classroom visits recorded yet.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+
+
+
+
+
+    
    </div>
   </div>
  </div>
