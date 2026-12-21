@@ -465,7 +465,7 @@ $('saveStudent').addEventListener('click',async()=>{
  if(!student.admissionNo||!student.name||!student.grade||!student.section){alert('Please complete all four fields.');return}
  button.disabled=true;button.textContent='Saving…';
  try{const result=await api('addStudent',student);if(!result.success)throw new Error(result.message||'Unable to add student.');$('studentModal').classList.remove('open');['inpAdm','inpName','inpGrade','inpSection'].forEach(id=>$(id).value='');await loadData();alert(result.message+' QR code: '+result.qrCode)}
- catch(error){alert(error.message)}finally{button.disabled=false;button.textContent='Save'}https://github.com/anoofsir/qr-attendance/blob/main/index.html
+ catch(error){alert(error.message)}finally{button.disabled=false;button.textContent='Save'}
 });
 $('addTeacherBtn').addEventListener('click',()=>$('teacherModal').classList.add('open'));
 $('cancelTeacher').addEventListener('click',()=>$('teacherModal').classList.remove('open'));
