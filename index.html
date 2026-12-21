@@ -138,7 +138,7 @@ input{min-width:0;padding:12px;border:1px solid var(--border);border-radius:9px;
 </iframe>
 
 <script>
-const API_URL ='https://script.google.com/macros/s/AKfycbyg3csdCbyfMsyWMKL1Jbdg1ZZzi1sSA6OT79CvUs__zToXGX0JKen04sqJSadwKfg/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbwnlQEK7g7eUig-1IxLqyCuONrjPydofcZOS6-NArmjFarfQs_H_uIdyJy7d4e-I9YC/exec';
 const $ = id => document.getElementById(id);
 let appData={students:[],recentLogs:[],stats:{}};
 let scanner=null,scannerRunning=false,scanBusy=false,lastScan='',lastScanAt=0,refreshTimer=null;
@@ -348,10 +348,7 @@ async function submitScan(code){
  catch(error){showAlert(false,error.message)}finally{scanBusy=false}
 }
 async function startCamera(){
- if(scannerRunning)return;
- // Never run the student and teacher camera scanners at the same time.
- await stopTeacherCamera();
- if(!window.Html5Qrcode){showAlert(false,'QR scanner library did not load. Check internet and reload.');return}
+ if(scannerRunning)return;if(!window.Html5Qrcode){showAlert(false,'QR scanner library did not load. Check internet and reload.');return}
  if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){showAlert(false,'Camera access requires HTTPS and a supported browser.');return}
  $('startCamera').disabled=true;showAlert(true,'Requesting camera permission…',true);
  try{
@@ -400,10 +397,7 @@ async function submitRoomScan(code){
  finally{teacherScanBusy=false}
 }
 async function startTeacherCamera(){
- if(teacherScannerRunning)return;
- // Wait for the student scanner to release the device camera first.
- await stopCamera();
- if(!window.Html5Qrcode){showAlert(false,'QR scanner library did not load.',false,'teacherScanAlert');return}
+ if(teacherScannerRunning)return;if(!window.Html5Qrcode){showAlert(false,'QR scanner library did not load.',false,'teacherScanAlert');return}
  if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){showAlert(false,'Camera access requires HTTPS.',false,'teacherScanAlert');return}
  $('teacherStartCamera').disabled=true;showAlert(true,'Requesting camera permission…',true,'teacherScanAlert');
  try{
@@ -452,15 +446,10 @@ function switchTeacherPanel(name){
  document.querySelectorAll('[data-teacher-panel]').forEach(b=>b.classList.toggle('active',b.dataset.teacherPanel===name));
  if(name==='rooms')loadSupervision();
 }
-async function switchView(name){
- // Stop and fully release the other module's camera before changing views.
- if(name==='teacher') await stopCamera();
- if(name==='scanner') await stopTeacherCamera();
- if(name!=='scanner') await stopCamera();
- if(name!=='teacher') await stopTeacherCamera();
-
+function switchView(name){
  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name));
  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===name));
+ if(name!=='scanner')stopCamera();if(name!=='teacher')stopTeacherCamera();
  if(name==='scanner')showAlert(true,'Tap Start camera and allow camera access when asked.',true);
  if(name==='monitor')loadData();
  if(name==='teacher'){const s=getTeacherSession();setTeacherLoggedIn(s);if(s)loadSupervision()}
@@ -476,7 +465,7 @@ $('saveStudent').addEventListener('click',async()=>{
  if(!student.admissionNo||!student.name||!student.grade||!student.section){alert('Please complete all four fields.');return}
  button.disabled=true;button.textContent='Saving…';
  try{const result=await api('addStudent',student);if(!result.success)throw new Error(result.message||'Unable to add student.');$('studentModal').classList.remove('open');['inpAdm','inpName','inpGrade','inpSection'].forEach(id=>$(id).value='');await loadData();alert(result.message+' QR code: '+result.qrCode)}
- catch(error){alert(error.message)}finally{button.disabled=false;button.textContent='Save'}
+ catch(error){alert(error.message)}finally{button.disabled=false;button.textContent='Save'}https://github.com/anoofsir/qr-attendance/blob/main/index.html
 });
 $('addTeacherBtn').addEventListener('click',()=>$('teacherModal').classList.add('open'));
 $('cancelTeacher').addEventListener('click',()=>$('teacherModal').classList.remove('open'));
